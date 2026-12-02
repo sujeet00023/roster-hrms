@@ -21,9 +21,9 @@ export class EmployeeError extends Error {
  */
 export async function canEditPeople(actorId: string): Promise<boolean> {
     return (await resolveScope(actorId, "profile.edit")).scope === "org";
-    
 }
 
+/** Everyone below `rootId` in the reporting tree (not including the root). Pure, so it can be tested. */
 export function descendantIds(
     rootId: string,
     pairs: ReadonlyArray<{id: string; managerId: string | null }>
@@ -105,8 +105,6 @@ export async function getEditContext(actorId: string, targetId: string): Promise
             ctcAnnual: target.ctcAnnual,
             joinedAt: target.joinedAt,
             status: target.status,
-
-        
         },
         managers: candidates
         .filter((c) => !blocked.has(c._id.toString()))
@@ -123,7 +121,6 @@ export interface EmployeePatch {
     managerId: string | null;
     shiftStart: string;
     ctcAnnual: number;
-
 }
 
 export async function updateEmployee(
@@ -143,7 +140,6 @@ export async function updateEmployee(
         const payrollAdmins = await Employee.countDocuments({
         status: { $ne: "terminated" },
         capabilities: {$elemMatch: {Key: "payroll.run", scope: "org" } },
-
         });
         if(payrollAdmins > 1) {
         throw new EmployeeError("You can't change your own salary. Ask another HR administrator to do it.", 403);

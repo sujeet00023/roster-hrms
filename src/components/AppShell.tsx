@@ -7,7 +7,7 @@ import { Avatar } from "./Avatar";
 import { LogoutButton } from "./LogoutButton";
 import { ThemeToggle } from "./ThemeToggle";
 import { Logo } from "./Logo";
-import {IconBuilding, IconCalendar ,IconCheck, IconClock,IconHome,IconShield,IconTeam, IconUser,IconWallet } from "./Icons";
+import {IconBuilding, IconCalendar ,IconCheck, IconClock,IconHome,IconLaptop,IconLock,IconShield,IconTeam, IconUser,IconWallet } from "./Icons";
 
 export interface NavItem {
     href: string;
@@ -36,6 +36,8 @@ export function AppShell({
     showAudit = false,
     showPayroll = false,
     showHolidays = false,
+    showAccounts = false,
+    showDevices = false,
     pendingApprovals = 0,
     children,
 }:{
@@ -47,6 +49,8 @@ export function AppShell({
     showAudit?: boolean;
     showPayroll?: boolean;
     showHolidays?: boolean;
+    showAccounts?: boolean;
+    showDevices?: boolean;
     pendingApprovals?: number;
     children: React.ReactNode;
 
@@ -71,11 +75,13 @@ export function AppShell({
       if(showAudit) manageNav.push({href: "/dashboard/audit", label: "Audit log", icon: IconShield });
       const mainNav = [...SELF_NAV];
       if(showHolidays) manageNav.push({href: "/dashboard/holidays", label: "Holidays", icon: IconCalendar });
+      if(showAccounts) manageNav.push({href: "/dashboard/it", label: "Accounts", icon: IconLock });
+      if(showDevices) manageNav.push({ href: "/dashboard/it/devices", label: "Devices", icon: IconLaptop });
       if(showPayroll) manageNav.push({ href: "/dashboard/payroll", label: "Payroll", icon: IconWallet})
       if(showDirectory) mainNav.splice(mainNav.length - 1, 0, {href: "/dashboard/people", label: "Directory", icon:IconBuilding });
       const allNav = [...mainNav, ...manageNav];
     return (
-      <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+     <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       {/* ---------------------------- Desktop sidebar ---------------------------- */}
       <aside className="hidden overflow-y-auto border-r border-line bg-surface/70 px-4 py-5 backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <Link href="/dashboard" className="flex items-center gap-2.5 px-2 pb-7 pt-1">
@@ -142,7 +148,7 @@ export function AppShell({
         ))}
       </nav>
     </div>
-    )
+    );
 }
 
 function SideLink ({item, active} : {item: NavItem; active: boolean }){
