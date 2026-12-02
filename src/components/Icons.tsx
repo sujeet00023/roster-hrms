@@ -159,3 +159,9 @@ export const IconPlus = (p: P) => (
     <path d="M12 6v12M6 12h12" />
   </Svg>
 );
+export const IconLaptop = (p: P) => (
+  <Svg {...p}>
+    <rect x="5" y="5.5" width="14" height="10" rx="2" />
+    <path d="M3 18.5h18" />
+  </Svg>
+);
