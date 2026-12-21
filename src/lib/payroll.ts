@@ -80,9 +80,14 @@ export interface PayInputs {
     statusByDay: Map<number, string>;
     approvedLeaves: Array<{fromMs: number; days: number }>
     holidays: ReadonlySet<number>;
+  /** Exclusive end of employment: the day AFTER the last working day. Omit for someone still employed. */
+    exitEndMs?: number;
 }
 
 export interface PayBreakdown {
+    postExitDays: any;
+  /** Pay withheld for weekdays after the last working day (people who leave mid-month). */
+    exitDeduction: number;
     weekdaysInMonth: number;
     preJoinDays: number;
     unpaidDays: number;
@@ -107,7 +112,11 @@ export interface PayBreakdown {
 export function computePay(i: PayInputs): PayBreakdown {
     const weekdaysInMonth = weekdaysIn(i.monthStartMs, i.monthEndMs);
     const preJoinEnd = Math.min(Math.max(i.joinedMs, i.monthStartMs ), i.monthEndMs);
+    const exitEnd = i.exitEndMs ?? Number.POSITIVE_INFINITY;
+
+    const postExitStart = Math.min(Math.max(exitEnd, i.monthStartMs), i.monthEndMs)
     const preJoinDays = weekdaysIn(i.monthStartMs, preJoinEnd);
+    const postExitDays = weekdaysIn(postExitStart, i.monthEndMs);
 
     const unpaidDays = countUnpaidDays({
         monthStartMs: i.monthStartMs,
@@ -124,7 +133,7 @@ export function computePay(i: PayInputs): PayBreakdown {
     const lopDeduction = round2(daily * unpaidDays);
     const joiningDeduction = round2(daily * preJoinDays);
     const earnedGross = round2(Math.max(0, gross - lopDeduction - joiningDeduction ));
-
+    const exitDeduction = round2(daily * preJoinDays);
     const basic = round2(earnedGross * BASIC_SHARE);
     const providentFund = round2(basic * PF_RATE);
     const tds = round2(Math.max(0, (earnedGross - providentFund) * TDS_RATE));
@@ -134,10 +143,12 @@ export function computePay(i: PayInputs): PayBreakdown {
     return {
         weekdaysInMonth,
         preJoinDays,
+        postExitDays,
         unpaidDays,
         gross,
         lopDeduction,
         joiningDeduction,
+        exitDeduction,
         earnedGross,
         basic,
         providentFund,

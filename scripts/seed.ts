@@ -12,9 +12,12 @@ import { Employee } from "../src/models/Employee";
 import { AuditLog } from "../src/models/AuditLog";
 import { Attendance } from "../src/models/Attendance";
 import { LeaveRequest } from "../src/models/LeaveRequest";
-import { Holiday } from "@/models/Holiday";
-import { PayrollRun } from "@/models/PayrollRun";
-import { PayslipRecord } from "@/models/PayslipRecord";
+import { Device } from "../src/models/Device";
+import { Holiday } from "../src/models/Holiday";
+import { OffboardingCase } from "../src/models/OffboardingCase";
+import { PayrollRun } from "../src/models/PayrollRun";
+import { taskKeysFor } from "../src/lib/offboardingRules";
+import { PayslipRecord } from "../src/models/PayslipRecord";
 import { SystemFlag } from "../src/models/SystemFlag";
 import { hashPassword } from "../src/lib/auth";
 import { gradePunch } from "../src/lib/attendance";
@@ -61,9 +64,11 @@ async function main() {
   await LeaveRequest.deleteMany({});
   await SystemFlag.deleteMany({});
   await Holiday.deleteMany({});
+  await Device.deleteMany({});
+  await OffboardingCase.deleteMany({});
   await PayrollRun.deleteMany({});
   await PayslipRecord.deleteMany({});
-  
+
   const pw = await hashPassword("password123");
   const on = (date: string) => new Date(date);
 
@@ -133,7 +138,7 @@ async function main() {
 
   const frontendLead = await Employee.create({
     name: "Ishita Bose",
-    email: "ishita@gmail.com",
+    email: "ishita@kitelabs.dev",
     passwordHash: pw,
     title: "Frontend Team Lead",
     department: "Engineering",
@@ -183,7 +188,8 @@ async function main() {
 
   // --- 30 days of attendance per employee, deterministic per employee ---
   console.log("Generating attendance history...");
-  const DAYS = 30;
+  // ~75 days so that last month is fully covered and can be run from the payroll page.
+  const DAYS = 75;
   const today = localDayStart();
 
   for (const emp of allEmployees) {
@@ -214,17 +220,54 @@ async function main() {
     }
   }
 
+  // Two company holidays, nudged onto weekdays: one last month-ish (already paid for), one coming up.
   const onWeekday = (d: Date) => {
     const out = new Date(d);
-    while(out.getUTCDay() === 0 || out.getUTCDay() === 6) out.setUTCDate(out.getUTCDate() + 1);
+    while (out.getUTCDay() === 0 || out.getUTCDay() === 6) out.setUTCDate(out.getUTCDate() + 1);
     return out;
+  };
+  await Holiday.create({ date: onWeekday(new Date(today.getTime() - 40 * 86400000)), name: "Founders' Day", createdBy: ceo._id });
+  await Holiday.create({ date: onWeekday(new Date(today.getTime() + 12 * 86400000)), name: "Winter Break", createdBy: ceo._id });
+
+  // A small device inventory: some handed out, some in stock.
+  const owner = (email: string) => allEmployees.find((e) => e.email === email);
+  const issued = new Date(today.getTime() - 90 * 86400000);
+  const devices: Array<[string, "laptop" | "phone" | "monitor", string, string, string?]> = [
+    ["LT-0001", "laptop", "MacBook Air 13\" M2", "C02XK1A9", "tanvi@gamil.com"],
+    ["LT-0002", "laptop", "MacBook Pro 14\" M3", "C02YJ7B2", "ishita@gamil.com"],
+    ["LT-0003", "laptop", "ThinkPad T14", "PF3QZ81D", "kabir@gamil.com"],
+    ["LT-0004", "laptop", "ThinkPad T14", "PF3QZ99K", "lakshmi@gamil.com"],
+    ["LT-0005", "laptop", "MacBook Air 13\" M2", "C02XK3C7"],
+    ["MN-0001", "monitor", "Dell U2723QE 27\"", "CN0H4F21", "ishita@gamil.com"],
+    ["MN-0002", "monitor", "Dell U2723QE 27\"", "CN0H4F44"],
+    ["PH-0001", "phone", "Pixel 8", "R58M71ZXQ2", "pooja@gamil.com"],
+    ["LT-0006", "laptop", "ThinkPad T14", "PF3QZ77M", "aarav@gamil.com"],
+  ];
+  for (const [assetTag, type, deviceModel, serialNumber, email] of devices) {
+    const who = email ? owner(email) : undefined;
+    await Device.create({ assetTag, type, deviceModel, serialNumber, assignedTo: who?._id ?? null, assignedAt: who ? issued : null });
   }
-  await Holiday.create({ date: onWeekday(new Date(today.getTime() - 40 * 86400000)), name: "Founders Day", createdBy: ceo._id });
-  await Holiday.create({ date: onWeekday(new Date(today.getTime() + 12 * 86400000)), name: "Winter Break", createdBy: ceo._id});
+
+  // A resignation in progress: Aarav, a team lead with two direct reports and a laptop, gave notice
+  // 20 days ago and leaves in 5 - so every role (HR, his manager, IT) has something to do.
+  const aaravLeaving = allEmployees.find((e) => e.email === "aarav@gmail.com");
+  if (aaravLeaving) {
+    const lastDay = new Date(today.getTime() + 5 * 86400000);
+    await OffboardingCase.create({
+      employeeId: aaravLeaving._id,
+      initiatedBy: hrGeneralist._id,
+      reason: "resignation",
+      noticeGivenOn: new Date(today.getTime() - 20 * 86400000),
+      lastWorkingDay: lastDay,
+      noticeWaived: false,
+      taskKeys: taskKeysFor(true),
+    });
+    await Employee.updateOne({ _id: aaravLeaving._id }, { $set: { status: "offboarding", lastWorkingDay: lastDay } });
+  }
 
   // Mark yesterday as an unpaid absence for one employee so the payslip
   // and attendance views have something interesting to show immediately.
-  const demoAbsentee = allEmployees.find((e) => e.email === "tanvi@kitelabs.dev");
+  const demoAbsentee = allEmployees.find((e) => e.email === "tanvi@gmail.com");
   if (demoAbsentee) {
     const yesterday = new Date(today.getTime() - 86400000);
     await Attendance.findOneAndUpdate(
