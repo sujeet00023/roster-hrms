@@ -7,7 +7,7 @@ export type CaseStatus = "in_progress" | "completed" | "cancelled";
 
 export interface OffboardingCaseDoc extends Document {
     employeeId: Types.ObjectId;
-    interfaceBy: Types.ObjectId;
+    initiatedBy: Types.ObjectId;
     reason: LeaveReason;
   /** When notice was given (for non-resignations this is just the last working day). */
     noticeGivenOn: Date;
