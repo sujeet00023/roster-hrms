@@ -27,6 +27,9 @@ export default async function dashboardLayout({ children}: {children: React.Reac
   const showHolidays = holds("policy.edit");
   const showAccounts = holds("account.provision");
   const showDevices = holds("device.assign");
+  const showOffboarding = holds("employee.offboard");
+  const showLeavers = holds("account.deactivate");
+
   const pendingApprovals = showApprovals ? await countPendingApprovals(session.employeeId): 0;
 
     return (
@@ -34,7 +37,7 @@ export default async function dashboardLayout({ children}: {children: React.Reac
          showDirectory = {showDirectory} showAudit = {showAudit} 
          showPayroll = {showPayroll} showHolidays = {showHolidays}
          showAccounts = {showAccounts} showDevices = {showDevices}
-
+         showOffboarding = {showOffboarding} showLeavers = {showLeavers}
          
          >
             {children}

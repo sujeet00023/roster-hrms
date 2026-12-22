@@ -51,7 +51,7 @@ export function descendantIds(
     return seen;
 }
 
-async function reportingPairs() {
+export async function reportingPairs() {
   const all = await Employee.find({}).select("managerId").lean<Pick<EmployeeDoc, "_id" | "managerId">[]>();
   return all.map((e) => ({ id: e._id.toString(), managerId: e.managerId ? e.managerId.toString() : null }));    
 }
