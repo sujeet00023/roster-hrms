@@ -40,8 +40,8 @@ export function localDayStart(d: Date = new Date()): Date {
 export function localHHMM(d: Date = new Date()): string {
     const p = localParts(d);
     return `${String(p.hour). padStart(2, "0")}: ${String(p.minute).padStart(2, "0")}`;
-
 }
+
 
 /**
  * Does a leave request cover the calendar day `ms` (00:00 UTC of that date)?
@@ -66,4 +66,23 @@ export function leaveCoversDay(fromMs: number, days: number, ms: number): boolea
     remaining -= 1;
   }
   return false;
+}
+
+/**
+ * The exact moment when `hhmm` showed on the wall clock in the company timezone on the
+ * calendar day `dayKey` (a date stored at 00:00 UTC). Used to give older punches, which only
+ * saved "10:30", a real moment in time. Works across daylight-saving changes.
+ */
+export function zonedToInstant(dayKey: Date, hhmm: string, tz: string = APP_TIMEZONE): Date {
+  const [h, m] = hhmm.split(":").map(Number);
+  const wanted = Date.UTC(dayKey.getUTCFullYear(), dayKey.getUTCMonth(), dayKey.getUTCDate(),h,m);
+  let guess = wanted;
+  for(let i = 0; i < 3; i++){
+    const p = localParts(new Date(guess), tz);
+    const shown = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+    const diff = wanted - shown;
+    if(diff === 0) break;
+    guess += diff;
+  }
+  return new Date(guess);
 }
