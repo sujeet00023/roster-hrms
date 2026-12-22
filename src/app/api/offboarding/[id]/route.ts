@@ -27,7 +27,7 @@ export async function POST(req: Request, ctx: {params: Promise<{id: string }> })
     const {id } = await ctx.params;
     try {
         const result = await performCaseAction(session.employeeId, id, parsed.data);
-       
+        return NextResponse.json(result);
     }catch (err) {
         if(err instanceof OffboardError) {
             return NextResponse.json({ error: err.message, details: err.details}, {status: err.status });
