@@ -73,7 +73,7 @@ export function taskKeysFor(hasDirectReports: boolean): string[] {
 export function validateDates(a: {joinedMs: number; noticeGivenMs: number; lwdMs: number; todayMs: number }): string | null {
     if(a.lwdMs < a.joinedMs) return "The last working day can't be before they joined.";
     if(a.noticeGivenMs < a.joinedMs) return "Notice can't have been given before they joined";
-    if(a.noticeGivenMs < a.lwdMs) return " Notice can't be given after the last working day.";
+    if(a.noticeGivenMs > a.lwdMs) return " Notice can't be given after the last working day.";
     if(a.lwdMs > a.todayMs + 366 * DAY_MS) return "That lst working day is more than a year away.";
     return null;
 }
