@@ -1,14 +1,17 @@
 import { getSession } from "@/lib/auth";
+import { requireSession } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { getAttendanceHistory } from "@/lib/attendance";
 import { getLeaveSummary } from "@/lib/leave";
+import { listHolidays } from "@/lib/holidays";
 import { formatDay, formatDuration, minutesOf } from "@/lib/format";
-import { leaveCoversDay, localDayStart } from "@/lib/time";
+import { leaveCoversDay, localDayStart, APP_TIMEZONE } from "@/lib/time";
 import { Employee } from "@/models/Employee";
-import { AttendanceCalendar, type CalenderCell, type CellStatus } from "@/components/AttendanceCalendar";
+import { AttendanceCalendar, type CalendarCell, type CellStatus } from "@/components/AttendanceCalendar";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel } from "@/components/Panel";
 import { StatusPill } from "@/components/StatusPil";
+import { LocalTime } from "@/components/localTime";
 
 const DAY = 86400000;
 
@@ -18,14 +21,15 @@ export default async function AttendancePage() {
     const employeeId = session!.employeeId;
 
     await connectDB();
-    const [history, leave, me] = await Promise.all([
+    const todayMs = localDayStart().getTime();
+    const [history, leave, me, holidayRows] = await Promise.all([
       getAttendanceHistory(employeeId, 42),
       getLeaveSummary(employeeId),
       Employee.findById(employeeId).select("joinedAt").lean<{ joinedAt: Date }>(),
-
+      listHolidays(new Date(todayMs - 45 * DAY), new Date(todayMs + 14 * DAY)),
     ]);
-
-    const todayMs = localDayStart().getTime();
+    
+    const holidayName = new Map(holidayRows.map((h) => [new Date(h.date).getTime(), h.name]));
     const joinedMs = me ? new Date(me.joinedAt).getTime() : 0;
     const byDay = new Map(history.map((r) => [new Date(r.date).getTime(), r]));
     const approved = leave.requests.filter((r) => r.status === "approved");
@@ -35,7 +39,7 @@ export default async function AttendancePage() {
     const gridStart = firstMs - ((new Date(firstMs). getUTCDay() + 6) % 7) * DAY;
     const weeks = Math.ceil((todayMs - gridStart )/ DAY / 7 + 1 / 7 );
 
-   const cells: CalenderCell[] = [];
+   const cells: CalendarCell[] = [];
    for (let i = 0; i < weeks * 7; i++){
     const ms = gridStart + i * DAY;
     const d= new Date(ms);
@@ -55,7 +59,7 @@ export default async function AttendancePage() {
       day: d. getUTCDay(),
       month: formatDay(d, {month: "short" }),
       status,
-      checkIn: row?.checkIn ?? null,
+      checkInAt: row?.checkInAt ?? null,
       isToday: ms === todayMs,
       firstOfMonth: d.getUTCDate() === 1,
     })
@@ -80,7 +84,7 @@ export default async function AttendancePage() {
     {label: "On Time", value: count("present"), cls: "text-present"},
     {label: "Late", value: count("late", "half_day"), cls: "text-watch" },
     {label: "No punch", value: count("absent"), cls: "text-away" },
-    {label: "Avg day", vakue: punchedDays ? formatDuration(punchedDays / punchedDays) : "-", cls: "text-ink" },
+    {label: "Avg day", value: punchedDays ? formatDuration(punchedDays / punchedDays) : "-", cls: "text-ink" },
 
   ];
 
@@ -102,7 +106,7 @@ export default async function AttendancePage() {
 
       <Panel title="Calendar" note="Hover or long-press a day for details">
         <div className="p-5 pt-4 sm:p-6 sm:pt-4">
-          <AttendanceCalendar cells={cells} />
+          <AttendanceCalendar cells={cells} timeZone={APP_TIMEZONE} />
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4 text-xs text-ink-2">
             {(
               [

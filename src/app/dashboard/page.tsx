@@ -2,7 +2,7 @@ import { getSession } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { getTodayAttendance, getAverageWeeklyHours } from "@/lib/attendance";
 import { getLeaveSummary } from "@/lib/leave";
-import { APP_TIMEZONE, localParts } from "@/lib/time";
+import { APP_TIMEZONE, localParts, localDayStart } from "@/lib/time";
 import { Employee } from "@/models/Employee";
 import { CheckInOut } from "@/components/CheckInOut";
 import { Clock } from "@/components/Clock";
@@ -83,7 +83,7 @@ export default async function TodayPage() {
               <Clock timeZone={APP_TIMEZONE} />
               <span className="text-xs font-medium text-white/70">Local time</span>
             </div>
-            <CheckInOut checkIn={today?.checkIn ?? null} checkOut={today?.checkOut ?? null} />
+            <CheckInOut checkInAt={today?.checkInAt ?? null} checkOutAt={today?.checkOutAt ?? null} timeZone = {APP_TIMEZONE} />
           </div>
         </div>
       </section>
