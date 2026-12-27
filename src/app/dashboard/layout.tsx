@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { countPendingApprovals } from "@/lib/approvals";
 import { Employee, type EmployeeDoc } from "@/models/Employee";
 import { AppShell } from "@/components/AppShell";
+import { countOpenForHr } from "@/lib/payslipQueries";
 
     
 export default async function dashboardLayout({ children}: {children: React.ReactNode}) {
@@ -29,19 +30,21 @@ export default async function dashboardLayout({ children}: {children: React.Reac
   const showDevices = holds("device.assign");
   const showOffboarding = holds("employee.offboard");
   const showLeavers = holds("account.deactivate");
+  const showQueries = holds("payroll.view_all");
 
-  const pendingApprovals = showApprovals ? await countPendingApprovals(session.employeeId): 0;
-
-    return (
+  const [ pendingApprovals, openQueries] = await Promise.all([
+    showApprovals ? countPendingApprovals( session.employeeId) : 0,
+    showQueries ? countOpenForHr (session.employeeId) : 0, ]);
+    
+return (
         <AppShell name={employee.name} title={employee.title} showTeam = {showTeam} showApprovals = {showApprovals} pendingApprovals = {pendingApprovals} 
          showDirectory = {showDirectory} showAudit = {showAudit} 
          showPayroll = {showPayroll} showHolidays = {showHolidays}
          showAccounts = {showAccounts} showDevices = {showDevices}
          showOffboarding = {showOffboarding} showLeavers = {showLeavers}
-         
+         showQueries = {showQueries} openQueries={openQueries}
          >
-            {children}
+        {children}
         </AppShell>
     );
-    
 } 

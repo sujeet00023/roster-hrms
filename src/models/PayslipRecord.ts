@@ -1,5 +1,4 @@
 import { Schema, model, models, Types, type Document } from "mongoose";
-import { required } from "zod/mini";
 
 /**
  * A published payslip. Every figure is stored as calculated on the day of the run, so
@@ -25,6 +24,8 @@ export interface PayslipRecordDoc extends Document {
     professionalTax: number;
     tds: number;
     net: number;
+
+    createdAt: Date;
     
 }
 

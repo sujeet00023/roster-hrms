@@ -7,7 +7,7 @@ import { Avatar } from "./Avatar";
 import { LogoutButton } from "./LogoutButton";
 import { ThemeToggle } from "./ThemeToggle";
 import { Logo } from "./Logo";
-import {IconBuilding, IconCalendar ,IconCheck, IconClock,IconHome,IconLaptop,IconLock,IconLogout,IconShield,IconTeam, IconUser,IconWallet } from "./Icons";
+import {IconBuilding, IconCalendar ,IconCheck, IconClock,IconHome,IconLaptop,IconLock,IconLogout,IconMail,IconShield,IconTeam, IconUser,IconWallet } from "./Icons";
 
 export interface NavItem {
     href: string;
@@ -40,6 +40,8 @@ export function AppShell({
     showDevices = false,
     showOffboarding = false,
     showLeavers =  false,
+    showQueries = false,
+    openQueries = 0,
     pendingApprovals = 0,
     children,
 }:{
@@ -55,6 +57,8 @@ export function AppShell({
     showDevices?: boolean;
     showOffboarding?: boolean;
     showLeavers?: boolean;
+    showQueries?: boolean;
+    openQueries?: number;
     pendingApprovals?: number;
     children: React.ReactNode;
 
@@ -81,8 +85,11 @@ export function AppShell({
       if(showHolidays) manageNav.push({href: "/dashboard/holidays", label: "Holidays", icon: IconCalendar });
       if(showAccounts) manageNav.push({href: "/dashboard/it", label: "Accounts", icon: IconLock });
       if(showDevices) manageNav.push({ href: "/dashboard/it/devices", label: "Devices", icon: IconLaptop });
-      if(showOffboarding) manageNav.push({href: "/dashboard/offboarding", label: "Offboarding", icon:IconLogout})
-      if(showPayroll) manageNav.push({ href: "/dashboard/payroll", label: "Payroll", icon: IconWallet})
+      if(showOffboarding) manageNav.push({href: "/dashboard/offboarding", label: "Offboarding", icon:IconLogout });
+      if(showLeavers) manageNav.push({href: "/dashboard/it/leavers", label: "Leavers", icon:IconLogout });
+      if(showPayroll) manageNav.push({ href: "/dashboard/payroll", label: "Payroll", icon: IconWallet });
+      if(showQueries) manageNav.push({href: "/dashboard/payroll/queries", label: "Salary queries", icon: IconMail, badge: openQueries });
+      
       if(showDirectory) mainNav.splice(mainNav.length - 1, 0, {href: "/dashboard/people", label: "Directory", icon:IconBuilding });
       const allNav = [...mainNav, ...manageNav];
     return (
