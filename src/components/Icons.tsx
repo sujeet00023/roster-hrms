@@ -165,3 +165,9 @@ export const IconLaptop = (p: P) => (
     <path d="M3 18.5h18" />
   </Svg>
 );
+
+export const IconDownload = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14" />
+  </Svg>
+);

@@ -1,5 +1,4 @@
 import path, { resolve } from "node:path";
-import { title } from "node:process";
 import PDFDocument from "pdfkit";
 
 export interface PayslipPdfData{
