@@ -6,9 +6,18 @@ import { formatDay } from "@/lib/format";
 
 const TYPE_TONE: Record<string, Tone> = {earned: "leave", casual: "brand", sick: "away"};
 
-export function LeaveRow({r, detailed = false }: {r: LeaveSummary["requests"][number]; detailed?:boolean }){
+export function LeaveRow({
+  r,
+  detailed = false,
+  routingNote = null,
+}: {
+   r: LeaveSummary["requests"][number];
+   detailed?: boolean;
+
+   routingNote?: string | null;
+}) {
 return (
-    <div className="flex items-start gap-3.5 px-5 py-4 sm:px-6">
+     <div className="flex items-start gap-3.5 px-5 py-4 sm:px-6">
       <span className={`mt-0.5 grid h-10 w-10 flex-none place-items-center rounded-xl ${TONES[TYPE_TONE[r.type] ?? "neutral"]}`}>
         <IconPlane className="h-5 w-5" />
       </span>
@@ -24,7 +33,8 @@ return (
           {detailed ? ` · ${r.reason}` : ""}
         </p>
         {r.decisionNote && <p className="mt-1 text-xs leading-relaxed text-ink-3">{r.decisionNote}</p>}
+        {r.status === "pending" && routingNote && <p className="mt-1.5 text-xs font-semibold leading-relaxed text-brand-ink">{routingNote}</p>}
       </div>
     </div>
-) 
+);
 }
