@@ -35,7 +35,7 @@ export interface EmployeeDoc extends Document {
   managerId: Types.ObjectId | null;
   dottedLineManagerIds: Types.ObjectId[];
   actingManagerId: Types.ObjectId | null;
-  actingManagerUnit: Date | null;
+  actingManagerUntil: Date | null;
 
   capabilities: CapabilityGrantDoc[];
 
@@ -81,7 +81,7 @@ const employeeSchema = new Schema<EmployeeDoc>(
     managerId: {type: Schema.Types.ObjectId, ref: "Employee", default: null },
     dottedLineManagerIds: [{ type: Schema.Types.ObjectId, ref: "Employee" }],
     actingManagerId: {type: Schema.Types.ObjectId, ref: "Employee", default: null},
-    actingManagerUnit: {type: Date, default: null },
+    actingManagerUntil: {type: Date, default: null },
 
     capabilities: {type: [capabilityGrantSchema ], default: [] },
 

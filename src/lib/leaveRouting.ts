@@ -17,7 +17,7 @@ import { roundedRect } from "pdfkit";
 export interface RoutePerson {
     id: string;
     name: string;
-    managerId: string;
+    managerId: string | null;
     status: string;
     accountDisabled: boolean;
   /** 00:00 UTC of their last working day if they're leaving, else null. */
